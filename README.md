@@ -5,8 +5,6 @@ as **mp3** or **mp4** at a numbered quality tier. It is a thin wrapper: `yt-dlp`
 fetches the streams and `ffmpeg` performs muxing and transcoding. The platform
 is auto-detected from the URL, or can be explicitly dispatched via platform subcommands.
 
-> **遷移指南**：若由 `ytdl` 升級而來，可參考 [skills/migrate-from-ytdl/SKILL.md](skills/migrate-from-ytdl/SKILL.md)。
-
 ## Supported Platforms
 
 | Platform    | Subcommand   | URL Examples                               | Auth           |
