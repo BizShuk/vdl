@@ -15,3 +15,5 @@
 | Config Dir         | 應用設定根目錄 `~/.config/vdl`，支援 XDG_CONFIG_HOME                     |
 | Runtime Check      | 下載前先驗 yt-dlp 與 ffmpeg 是否存在於 PATH                             |
 | Pre-normalization  | 在 Cobra 解析前將單破折號長旗標 (`-type`, `-qtype`) 轉為 POSIX 標準長旗標 |
+| Music Recognition  | 依成本由低至高分層辨識歌名：ID3 (ffprobe) -> AcoustID/MusicBrainz (fpcalc) -> 商業 API (`--api`) |
+| Global QPS         | 跨多檔案與併發 worker 共用的全域每秒請求數上限 (`--qps`)，避免觸發外部指紋 API 限流 |

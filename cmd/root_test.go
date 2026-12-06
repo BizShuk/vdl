@@ -24,7 +24,7 @@ import (
 )
 
 func TestRootCmdHasSubcommands(t *testing.T) {
-	expected := []string{"config", "monitor", "youtube", "instagram", "tiktok", "twitter", "facebook", "bilibili"}
+	expected := []string{"config", "monitor", "music-recognition", "youtube", "instagram", "tiktok", "twitter", "facebook", "bilibili"}
 	commands := make(map[string]bool)
 	for _, c := range cmd.RootCmd.Commands() {
 		commands[c.Name()] = true

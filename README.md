@@ -35,11 +35,12 @@ vdl monitor    # alias: vdl m
 
 ### Commands
 
-| Command               | Meaning                                      |
-| --------------------- | -------------------------------------------- |
-| `config`              | show config folder path                      |
-| `monitor` (`m`)       | interactive TUI to browse downloaded files   |
-| `youtube` (`yt`)      | download from YouTube                        |
+| Command                      | Meaning                                                                |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| `config`                     | show config folder path                                                |
+| `monitor` (`m`)              | interactive TUI to browse downloaded files                             |
+| `music-recognition` (`mr`)   | identify song names from audio/video files (ID3 -> AcoustID -> `--api`) |
+| `youtube` (`yt`)             | download from YouTube                                                  |
 | `instagram` (`ig`)    | download from Instagram                      |
 | `tiktok`              | download from TikTok                         |
 | `twitter` (`x`)       | download from Twitter/X                      |
@@ -88,10 +89,32 @@ vdl -type mp4 https://x.com/user/status/123
 # Explicit cookie browser override
 vdl -cookies-from firefox https://instagram.com/reel/ABC123/
 
-# Config and Monitor
+# Config, Monitor, and Music Recognition
 vdl config                                                  # prints ~/.config/vdl
 vdl m                                                       # interactive TUI
+vdl music-recognition song1.mp3 song2.mp3                   # ID3 + AcoustID ($0)
+vdl music-recognition --api ~/.config/vdl/data              # also fallback to AudD / ACRCloud
 ```
+
+## Music Recognition (`music-recognition`)
+
+Identifies song names across multiple files or directories in cost order:
+
+1. **ID3 / Container Tag** (`ffprobe`): `$0`, local metadata read.
+2. **AcoustID + MusicBrainz** (`fpcalc` via `brew install chromaprint`): `$0`, open-source audio fingerprint lookup under a global QPS limit (`--qps`, default `2`).
+3. **Commercial Fingerprint API** (`AudD` / `ACRCloud`): only called when `--api` is passed.
+
+Output lists `original -> new (by method)` to stdout.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--api` | `false` | enable commercial API fallback (AudD / ACRCloud) |
+| `--api-provider` | `auto` | `auto`, `audd`, or `acrcloud` |
+| `--acoustid-key` | — | AcoustID API key (or `ACOUSTID_API_KEY`) |
+| `--qps` | `2` | global max requests/sec across external APIs |
+
+API keys can be set via environment variables or `~/.config/vdl/.env`:
+`ACOUSTID_API_KEY`, `AUDD_API_TOKEN`, `ACRCLOUD_HOST`, `ACRCLOUD_ACCESS_KEY`, `ACRCLOUD_ACCESS_SECRET`.
 
 ## Output Contract
 
@@ -106,9 +129,9 @@ Download progress, the per-URL banner, and all errors go to stderr.
 
 ## Requirements
 
-`yt-dlp` and `ffmpeg` must be on `PATH`; both are checked before any download
-starts.
+`yt-dlp` and `ffmpeg` (`ffprobe`) must be on `PATH`; `fpcalc` (`chromaprint`) is
+required when `music-recognition` falls back to AcoustID fingerprinting.
 
 ```bash
-brew install yt-dlp ffmpeg
+brew install yt-dlp ffmpeg chromaprint
 ```

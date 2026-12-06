@@ -5,14 +5,18 @@ set -euo pipefail
 
 MISSING_DEPS=()
 
-for bin in yt-dlp ffmpeg; do
-    if ! command -v "$bin" >/dev/null 2>&1; then
-        MISSING_DEPS+=("$bin")
-    fi
-done
+if ! command -v yt-dlp >/dev/null 2>&1; then
+    MISSING_DEPS+=("yt-dlp")
+fi
+if ! command -v ffmpeg >/dev/null 2>&1; then
+    MISSING_DEPS+=("ffmpeg")
+fi
+if ! command -v fpcalc >/dev/null 2>&1; then
+    MISSING_DEPS+=("chromaprint")
+fi
 
 if [ ${#MISSING_DEPS[@]} -eq 0 ]; then
-    echo "系統已安裝所需外部工具：yt-dlp, ffmpeg"
+    echo "系統已安裝所需外部工具：yt-dlp, ffmpeg, fpcalc (chromaprint)"
     exit 0
 fi
 
