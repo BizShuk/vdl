@@ -17,3 +17,4 @@
 | Pre-normalization  | 在 Cobra 解析前將單破折號長旗標 (`-type`, `-qtype`) 轉為 POSIX 標準長旗標 |
 | Music Recognition  | 依成本由低至高分層辨識歌名：ID3 (ffprobe) -> AcoustID/MusicBrainz (fpcalc) -> 商業 API (`--api`) |
 | Global QPS         | 跨多檔案與併發 worker 共用的全域每秒請求數上限 (`--qps`)，避免觸發外部指紋 API 限流 |
+| YouTube Upload     | 透過 YouTube Data API v3 (`videos.insert` / `thumbnails.set`) 與 OAuth 2.0 上傳影片或 Shorts，支援 metadata 與排程 (`--publish-at`) |

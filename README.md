@@ -40,7 +40,7 @@ vdl monitor    # alias: vdl m
 | `config`                     | show config folder path                                                |
 | `monitor` (`m`)              | interactive TUI to browse downloaded files                             |
 | `music-recognition` (`mr`)   | identify song names from audio/video files (ID3 -> AcoustID -> `--api`) |
-| `youtube` (`yt`)             | download from YouTube                                                  |
+| `youtube` (`yt`)             | download from YouTube, or `youtube upload` to upload videos / Shorts  |
 | `instagram` (`ig`)    | download from Instagram                      |
 | `tiktok`              | download from TikTok                         |
 | `twitter` (`x`)       | download from Twitter/X                      |
@@ -89,12 +89,39 @@ vdl -type mp4 https://x.com/user/status/123
 # Explicit cookie browser override
 vdl -cookies-from firefox https://instagram.com/reel/ABC123/
 
+# YouTube Upload (Video / Short / Schedule)
+vdl youtube upload --short --title "My Short" --publish-at "2026-12-20 18:00" clip.mp4
+vdl yt upload --title "Demo" --tags "go,cli" --thumbnail cover.png --privacy unlisted video.mp4
+
 # Config, Monitor, and Music Recognition
 vdl config                                                  # prints ~/.config/vdl
 vdl m                                                       # interactive TUI
 vdl music-recognition song1.mp3 song2.mp3                   # ID3 + AcoustID ($0)
 vdl music-recognition --api ~/.config/vdl/data              # also fallback to AudD / ACRCloud
 ```
+
+## YouTube Upload (`youtube upload`)
+
+Uploads a local video file or Short via YouTube Data API v3 (`videos.insert` + optional `thumbnails.set`), printing only the resulting YouTube URL to stdout.
+
+- OAuth 2.0 credentials default to `~/.config/vdl/youtube_client_secret.json` (or `VDL_YOUTUBE_CLIENT_SECRET` / `--client-secret`).
+- Cached OAuth token defaults to `~/.config/vdl/youtube_token.json` (or `VDL_YOUTUBE_TOKEN_FILE` / `--token-file`).
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--short` | `false` | upload as YouTube Short (appends `#Shorts` and checks vertical/square `<= 180s` via `ffprobe`) |
+| `--title` | filename | video title (max 100 chars) |
+| `-d` / `--description` | — | video description (or use `--description-file`) |
+| `--tags` | — | comma-separated or repeated keyword tags |
+| `--category` | `22` | YouTube category ID (`22` = People & Blogs) |
+| `--language` / `--audio-language` | — | BCP-47 default snippet / audio language |
+| `-p` / `--privacy` | `private` | `private`, `unlisted`, or `public` |
+| `--publish-at` | — | scheduled publish time (RFC 3339 or `YYYY-MM-DD HH:MM` local; requires `private`) |
+| `--made-for-kids` / `--synthetic-media` | `false` | COPPA & altered/synthetic media declarations |
+| `--embeddable` / `--public-stats` / `--notify-subscribers` | `true` | embed, public stats, and subscriber notification toggles |
+| `--license` | `youtube` | `youtube` or `creativeCommon` |
+| `--thumbnail` | — | custom thumbnail image (`.jpg`, `.png`, `.gif`, `.bmp`) |
+| `--auth-only` / `--dry-run` | `false` | complete OAuth login or print payload JSON without uploading |
 
 ## Music Recognition (`music-recognition`)
 

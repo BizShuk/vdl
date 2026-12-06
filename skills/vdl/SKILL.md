@@ -1,6 +1,6 @@
 ---
 name: vdl
-description: Use when downloading video or audio from a URL with the `vdl` CLI (video-downloader) — YouTube, Instagram, TikTok, Twitter/X, Facebook, Reddit, Vimeo, Bilibili or any yt-dlp-supported site — choosing mp3 vs mp4, picking a quality tier, passing browser cookies for login-gated posts, piping the saved file path to another tool, browsing past downloads, or identifying song names from audio/video files (`vdl music-recognition`). Triggers on "下載這個影片", "抓音檔", "轉 mp3", "download this video", "save this reel", "辨識歌名", "找歌名", "music-recognition", "vdl".
+description: Use when downloading video or audio from a URL with the `vdl` CLI (video-downloader) — YouTube, Instagram, TikTok, Twitter/X, Facebook, Reddit, Vimeo, Bilibili or any yt-dlp-supported site — browsing past downloads, identifying song names (`vdl music-recognition`), or generating project metadata and uploading videos or Shorts to YouTube (`vdl youtube upload` / `vdl yt upload`). Triggers on "下載這個影片", "抓音檔", "轉 mp3", "download this video", "save this reel", "辨識歌名", "找歌名", "music-recognition", "上傳 YouTube", "上傳 Shorts", "發佈影片", "排程上架", "youtube upload", "vdl yt upload", "vdl".
 ---
 
 # vdl (video-downloader)
@@ -20,6 +20,7 @@ which vdl || (cd <vdl repo> && pnpm run install)   # 安裝 vdl 本身 (go insta
 ```bash
 vdl [flags] <url>...                    # 自動判斷平台下載
 vdl <platform> [flags] <url>...         # 明確指定平台下載
+vdl youtube upload [flags] <video-file> # 上傳影片或 Shorts 至 YouTube
 vdl music-recognition [flags] <path>... # 辨識歌名 (支援多檔案與資料夾)
 ```
 
@@ -45,7 +46,7 @@ vdl music-recognition [flags] <path>... # 辨識歌名 (支援多檔案與資料
 
 | 子命令 (alias) | 平台 | 認證 |
 | --- | --- | --- |
-| `youtube` (`yt`) | YouTube | — |
+| `youtube` (`yt`) | YouTube | 下載免認證; `youtube upload` 需 OAuth 2.0 |
 | `instagram` (`ig`) | Instagram | 建議 cookies |
 | `tiktok` | TikTok | — |
 | `twitter` (`x`) | Twitter / X | — |
@@ -61,6 +62,90 @@ Reddit, Vimeo 與其他 yt-dlp 支援的網站走自動判斷 (generic), 沒有�
 | `vdl config` | 印出設定目錄 (`~/.config/vdl`) |
 | `vdl monitor` (`vdl m`) | 互動式 TUI, 瀏覽已下載檔案 |
 | `vdl music-recognition` (`vdl mr`) | 辨識音訊/影片歌名 (ID3 -> AcoustID/MusicBrainz -> 選用商業 API) |
+
+## YouTube 上傳 (`youtube upload`)
+
+透過 YouTube Data API v3 (`videos.insert` + 選用 `thumbnails.set`) 上傳一般影片或 YouTube Shorts, 成功時 stdout 只印出結果網址 (`https://youtu.be/...` 或 `https://youtube.com/shorts/...`).
+
+### 認證與基本用法
+
+- OAuth 2.0 憑證預設讀取 `~/.config/vdl/youtube_client_secret.json` (或 `VDL_YOUTUBE_CLIENT_SECRET` / `--client-secret`).
+- Token 快取於 `~/.config/vdl/youtube_token.json` (或 `VDL_YOUTUBE_TOKEN_FILE` / `--token-file`), 過期自動續期.
+- 第一次使用先執行 `vdl yt upload --auth-only` 完成瀏覽器授權; 上傳前可用 `--dry-run` 驗證參數與輸出 JSON 預覽.
+
+| Flag | 預設 | 意義 |
+| --- | --- | --- |
+| `--short` | `false` | 上傳為 Short (自動補 `#Shorts` 並以 `ffprobe` 驗證 `width <= height` 且 `<= 180s`) |
+| `--title` | 檔名 | 影片標題 (上限 100 字元) |
+| `-d` / `--description` | — | 單行或簡短說明 (上限 5000 字元) |
+| `--description-file` | — | 從文字檔讀取多行說明 (不可與 `-d` 併用) |
+| `--tags` | — | 逗號分隔或重複傳入的關鍵字標籤 |
+| `--category` | `22` | YouTube 分類 ID (`22` = People & Blogs, `27` = Education, `28` = Science & Tech) |
+| `--language` / `--audio-language` | — | BCP-47 語系代碼 (如 `zh-TW`, `en`) |
+| `-p` / `--privacy` | `private` | `private`, `unlisted`, 或 `public` |
+| `--publish-at` | — | 排程公開時間 (`RFC 3339` 或 `YYYY-MM-DD HH:MM` 本地時間; 須搭配 `private` 且為未來時間) |
+| `--made-for-kids` | `false` | COPPA 兒童內容宣告 (`selfDeclaredMadeForKids`) |
+| `--synthetic-media` | `false` | AI 生成或改製媒體宣告 (`containsSyntheticMedia`) |
+| `--embeddable` / `--public-stats` / `--notify-subscribers` | `true` | 允許嵌入, 公開統計與通知訂閱者開關 |
+| `--license` | `youtube` | `youtube` 或 `creativeCommon` |
+| `--thumbnail` | — | 自訂封面圖路徑 (`.jpg`, `.png`, `.gif`, `.bmp`) |
+| `--auth-only` / `--dry-run` | `false` | 僅執行 OAuth 授權, 或僅驗證並印出 JSON 預覽 |
+
+```bash
+vdl yt upload --auth-only
+vdl yt upload --short --title "My Short" --publish-at "2026-12-20 18:00" clip.mp4
+vdl yt upload --title "Demo" --tags "go,cli" --description-file ./desc.txt --thumbnail cover.png --privacy unlisted video.mp4
+```
+
+### Video Metadata Format
+
+為專案準備上傳資訊時, 一律整理為下列標準 metadata 結構 (每個欄位直接對應 `vdl yt upload` 旗標, 可存為專案內的 `youtube.metadata.yaml` 或在對話中呈現供確認):
+
+```yaml
+file: videos/final_1080p_zh.mp4   # 必填; 本地影片檔路徑
+mode: short                       # short (--short) | video (一般影片)
+title: ""                         # <= 100 字元; 省略則取檔名
+description: |                    # <= 5000 字元; 多行內文建議輸出為暫存或專案文字檔配 --description-file
+  核心重點摘要...
+
+  #Hashtag1 #Hashtag2
+tags:
+  - keyword1
+  - keyword2
+category: "22"                    # YouTube category ID
+language: "zh-TW"                 # snippet.defaultLanguage (BCP-47)
+audio_language: "zh-TW"           # snippet.defaultAudioLanguage (BCP-47)
+privacy: private                  # private | unlisted | public (未指定一律從 private 起手)
+publish_at: ""                    # 選填; 'YYYY-MM-DD HH:MM' 或 RFC 3339 (有排程時 privacy 必須為 private)
+made_for_kids: false              # COPPA 兒童內容宣告
+synthetic_media: false            # 若畫面或配音含 AI 生成內容應設為 true
+embeddable: true                  # 是否允許外部嵌入
+public_stats: true                # 是否公開影片統計數據
+license: youtube                  # youtube | creativeCommon
+notify_subscribers: true          # 是否通知訂閱者
+thumbnail: ""                     # 選填; 封面圖路徑 (.jpg/.png/.gif/.bmp)
+```
+
+### 從專案生成 Metadata 與確認流程
+
+當使用者要求「整理專案 metadata 並上傳到 YouTube」或「幫這個專案上傳影片」時, 依序執行:
+
+1. **盤點專案與影片規格**:
+   - 讀取專案腳本, 企劃與剪輯檔 (如 `prompt.md`, `README.md`, `*.project.json`), 掌握主題, 旁白文案, 語言版本與是否使用了 AI 生成素材/語音.
+   - 以 `ffprobe` 檢查候選影片的解析度, 畫面比例與秒數 (`width <= height` 且 `<= 180s` 才能選 `mode: short`). 若專案有多支成品 (例如中/英雙語版本), 全部列出.
+2. **依 Metadata Format 生成對應資訊**:
+   - 根據專案內容產生符合上述格式與字數上限的 `title`, `description`, `tags`, `category`, `language` / `audio_language`, `mode`, 以及是否建議開啟 `synthetic_media`.
+   - 預設將 `privacy` 設為 `private` 以免誤公開.
+3. **提問向使用者確認 (上傳前必經步驟)**:
+   - **禁止未經確認直接執行正式上傳**. 先向使用者展示生成的 metadata 草稿 (表格或 YAML), 並明確提問確認:
+     - **目標影片**: 要上傳哪一個檔案 (若有多語系或多版本)?
+     - **模式與 AI 宣告**: 確認為 `short` 或 `video`, 以及 `synthetic_media` (`true` / `false`) 與 `made_for_kids`?
+     - **文案與分類**: `title`, `description`, `tags`, `category` 是否需要修改?
+     - **隱私與排程**: 要設為 `private` / `unlisted` / `public`, 還是指定 `--publish-at` 排程時間?
+     - **縮圖與通知**: 是否附加 `--thumbnail`, 以及是否通知訂閱者 (`--notify-subscribers`)?
+4. **Dry-run 驗證與正式上傳**:
+   - 取得使用者確認後, 若 `description` 含多行換行, 寫入說明檔並搭配 `--description-file`, 先執行 `vdl yt upload --dry-run ...` 確認 JSON payload 與 Shorts 檢查通過.
+   - 驗證無誤後執行正式 `vdl yt upload ...`, 將 stdout 回傳的 YouTube 網址回報給使用者.
 
 ## 歌名辨識 (`music-recognition`)
 
@@ -94,6 +179,7 @@ vdl mr --qps 1 --api unknown1.mp3 unknown2.mp3       # 限制全局 1 QPS, 認�
 - 下載檔案固定存到 `~/.config/vdl/data`, 沒有輸出目錄旗標; 需要別處就在下載後 `mv`.
 - 下載成功時 stdout `只有檔案路徑`, 每個 URL 一行; 進度, banner 與錯誤都在 stderr.
 - `music-recognition` 成功時 stdout 列出 `original -> new (by method)`, 進度與警告走 stderr.
+- `youtube upload` 成功時 stdout 只輸出上傳後的 YouTube 網址 (`https://youtu.be/<id>` 或 `https://youtube.com/shorts/<id>`), 進度與 OAuth 提示走 stderr.
 - 多個 URL 套用同一組設定. Playlist URL 只下載 URL 指向的那一支影片.
 
 ```bash
@@ -123,3 +209,6 @@ vdl mr --api ~/Music/untagged/                         # 批次辨識歌名
 | Instagram / Facebook 要求登入或回空結果 | 加 `-cookies-from <browser>`, 用已登入的瀏覽器 |
 | 某平台突然全部失敗 | 多半是 `yt-dlp` 過舊: `brew upgrade yt-dlp` |
 | 拿到 mp3 但要影片 | 補 `-t mp4` |
+| `OAuth client secret not found` | 從 Google Cloud Console 下載 Desktop OAuth 憑證放至 `~/.config/vdl/youtube_client_secret.json` 或設 `--client-secret` |
+| `--publish-at requires --privacy private` | YouTube 排程發佈規定上傳狀態必須為 `private`, 移除 `--privacy public`/`unlisted` |
+| `--short requires vertical or square video` | Shorts 須為直式或方形 (`width <= height`) 且長度 `<= 180s`; 橫式或超長影片請改不加 `--short` 上傳 |
