@@ -40,7 +40,7 @@ vdl monitor    # alias: vdl m
 | `config`                     | show config folder path                                                |
 | `monitor` (`m`)              | interactive TUI to browse downloaded files                             |
 | `music-recognition` (`mr`)   | identify song names from audio/video files (ID3 -> AcoustID -> `--api`) |
-| `youtube` (`yt`)             | download from YouTube, or `youtube upload` to upload videos / Shorts  |
+| `youtube` (`yt`)             | download from YouTube, `youtube upload` to upload, or `youtube modify` to edit metadata |
 | `instagram` (`ig`)    | download from Instagram                      |
 | `tiktok`              | download from TikTok                         |
 | `twitter` (`x`)       | download from Twitter/X                      |
@@ -89,9 +89,10 @@ vdl -type mp4 https://x.com/user/status/123
 # Explicit cookie browser override
 vdl -cookies-from firefox https://instagram.com/reel/ABC123/
 
-# YouTube Upload (Video / Short / Schedule)
+# YouTube Upload / Modify
 vdl youtube upload --short --title "My Short" --publish-at "2026-12-20 18:00" clip.mp4
 vdl yt upload --title "Demo" --tags "go,cli" --thumbnail cover.png --privacy unlisted video.mp4
+vdl youtube modify --title "Updated Title" --privacy public dQw4w9WgXcQ
 
 # Config, Monitor, and Music Recognition
 vdl config                                                  # prints ~/.config/vdl
@@ -122,6 +123,14 @@ Uploads a local video file or Short via YouTube Data API v3 (`videos.insert` + o
 | `--license` | `youtube` | `youtube` or `creativeCommon` |
 | `--thumbnail` | — | custom thumbnail image (`.jpg`, `.png`, `.gif`, `.bmp`) |
 | `--auth-only` / `--dry-run` | `false` | complete OAuth login or print payload JSON without uploading |
+
+## YouTube Modify (`youtube modify`)
+
+Updates metadata, privacy, schedule, or thumbnail for an existing video or Short via YouTube Data API v3 (`videos.list` + `videos.update` + optional `thumbnails.set`), printing only the canonical YouTube URL to stdout.
+
+- Accepts a bare video ID (`dQw4w9WgXcQ`) or any YouTube URL (`watch`, `youtu.be`, `shorts`, `embed`, `live`).
+- Only passed flags are modified; omitted fields stay unchanged on YouTube. Pass `""` to clear `--description`, `--tags`, `--language`, `--audio-language`, or `--publish-at`.
+- Supports `--title`, `-d`/`--description`, `--description-file`, `--tags`, `--category`, `--language`, `--audio-language`, `-p`/`--privacy`, `--publish-at`, `--made-for-kids`, `--synthetic-media`, `--embeddable`, `--public-stats`, `--license`, `--thumbnail`, `--client-secret`, `--token-file`, `--auth-only`, and `--dry-run`.
 
 ## Music Recognition (`music-recognition`)
 

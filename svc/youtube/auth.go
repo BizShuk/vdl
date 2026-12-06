@@ -60,9 +60,9 @@ func ResolveTokenPath(override string) (string, error) {
 	return filepath.Join(dir, defaultTokenName), nil
 }
 
-// Authenticate builds an OAuth 2.0 HTTP client for YouTube uploads, reusing or
-// refreshing the cached token when possible and launching a local loopback flow
-// otherwise.
+// Authenticate builds an OAuth 2.0 HTTP client for YouTube video uploads and
+// metadata modifications, reusing or refreshing the cached token when possible
+// and launching a local loopback flow otherwise.
 func Authenticate(ctx context.Context, clientSecretPath, tokenPath string, stderr io.Writer) (*http.Client, error) {
 	secretBytes, err := os.ReadFile(clientSecretPath)
 	if err != nil {
@@ -72,7 +72,7 @@ func Authenticate(ctx context.Context, clientSecretPath, tokenPath string, stder
 		return nil, fmt.Errorf("read OAuth client secret %s: %w", clientSecretPath, err)
 	}
 
-	oauthCfg, err := google.ConfigFromJSON(secretBytes, ytapi.YoutubeUploadScope)
+	oauthCfg, err := google.ConfigFromJSON(secretBytes, ytapi.YoutubeScope)
 	if err != nil {
 		return nil, fmt.Errorf("parse OAuth client secret %s: %w", clientSecretPath, err)
 	}

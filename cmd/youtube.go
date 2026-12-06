@@ -8,7 +8,7 @@ import (
 var YoutubeCmd = &cobra.Command{
 	Use:     "youtube [flags] <url>...",
 	Aliases: []string{"yt"},
-	Short:   "Download or upload YouTube videos and Shorts",
+	Short:   "Download, upload, or modify YouTube videos and Shorts",
 	RunE: func(c *cobra.Command, args []string) error {
 		if len(args) == 0 {
 			return c.Help()

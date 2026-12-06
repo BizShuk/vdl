@@ -28,43 +28,80 @@ const (
 
 // UploadOptions configures a YouTube video or Short upload.
 type UploadOptions struct {
-	FilePath          string
-	Short             bool
-	Title             string
-	Description       string
-	DescriptionFile   string
-	Tags              []string
-	CategoryID        string
-	Language          string
-	AudioLanguage     string
-	Privacy           string
-	PublishAt         string
-	MadeForKids       bool
-	SyntheticMedia    bool
-	Embeddable        bool
-	PublicStats       bool
-	License           string
+	// FilePath is the local path to the video file to upload (required unless AuthOnly is true).
+	FilePath string
+	// Short enables YouTube Shorts mode, appending #Shorts if absent and checking vertical/square geometry (width <= height) and duration (<= 180s) via ffprobe.
+	Short bool
+	// Title is the video title (max 100 runes; defaults to FilePath base name without extension).
+	Title string
+	// Description is the inline video description text (max 5000 runes; mutually exclusive with DescriptionFile).
+	Description string
+	// DescriptionFile is the path to a text file used as the video description (max 5000 runes; mutually exclusive with Description).
+	DescriptionFile string
+	// Tags holds keyword tags for video discovery (comma-separated entries are split and trimmed).
+	Tags []string
+	// CategoryID is the YouTube video category ID (defaults to "22", People & Blogs).
+	// Assignable creator IDs: 1=Film & Animation, 2=Autos & Vehicles, 10=Music,
+	// 15=Pets & Animals, 17=Sports, 19=Travel & Events, 20=Gaming, 22=People & Blogs,
+	// 23=Comedy, 24=Entertainment, 25=News & Politics, 26=Howto & Style, 27=Education,
+	// 28=Science & Technology, 29=Nonprofits & Activism.
+	// Legacy/non-assignable IDs: 18=Short Movies, 21=Videoblogging, 30=Movies,
+	// 31=Anime/Animation, 32=Action/Adventure, 33=Classics, 34=Comedy,
+	// 35=Documentary, 36=Drama, 37=Family, 38=Foreign, 39=Horror,
+	// 40=Sci-Fi/Fantasy, 41=Thriller, 42=Shorts, 43=Shows, 44=Trailers.
+	CategoryID string
+	// Language is the default metadata language as a BCP-47 tag (e.g. "zh-TW", "en").
+	Language string
+	// AudioLanguage is the default spoken/audio language as a BCP-47 tag (e.g. "zh-TW", "en").
+	AudioLanguage string
+	// Privacy sets the video visibility: "private", "unlisted", or "public" (defaults to "private").
+	Privacy string
+	// PublishAt schedules automatic publishing in RFC 3339 or local "YYYY-MM-DD HH:MM" format (must be in the future and requires Privacy "private").
+	PublishAt string
+	// MadeForKids declares whether the video is directed at children under COPPA (selfDeclaredMadeForKids).
+	MadeForKids bool
+	// SyntheticMedia discloses that the video contains realistic altered or AI-generated synthetic media (containsSyntheticMedia).
+	SyntheticMedia bool
+	// Embeddable controls whether the video can be embedded on external websites.
+	Embeddable bool
+	// PublicStats controls whether extended video statistics are publicly visible on the watch page.
+	PublicStats bool
+	// License specifies the rights license: "youtube" (Standard YouTube License) or "creativeCommon".
+	License string
+	// NotifySubscribers controls whether channel subscribers are notified when the video is published.
 	NotifySubscribers bool
-	ThumbnailPath     string
-	ClientSecretPath  string
-	TokenPath         string
-	DryRun            bool
-	AuthOnly          bool
+	// ThumbnailPath is the optional path to a custom thumbnail image (.jpg, .jpeg, .png, .gif, or .bmp).
+	ThumbnailPath string
+	// ClientSecretPath overrides the OAuth 2.0 client_secret.json path (falls back to VDL_YOUTUBE_CLIENT_SECRET or ~/.config/vdl/youtube_client_secret.json).
+	ClientSecretPath string
+	// TokenPath overrides the cached OAuth 2.0 token file path (falls back to VDL_YOUTUBE_TOKEN_FILE or ~/.config/vdl/youtube_token.json).
+	TokenPath string
+	// DryRun validates options and Shorts rules, then prints the upload payload JSON to stdout without authenticating or uploading.
+	DryRun bool
+	// AuthOnly completes or refreshes OAuth 2.0 authorization and updates the token cache without uploading a video.
+	AuthOnly bool
 }
 
 // UploadResult describes the outcome of an upload invocation.
 type UploadResult struct {
+	// VideoID is the YouTube-assigned ID of the uploaded video (empty for DryRun or AuthOnly).
 	VideoID string
-	URL     string
-	DryRun  bool
+	// URL is the canonical YouTube watch or Shorts URL of the uploaded video.
+	URL string
+	// DryRun reports whether execution stopped after printing the dry-run payload preview.
+	DryRun bool
 }
 
 // DryRunPreview is printed as JSON when --dry-run is active.
 type DryRunPreview struct {
-	Short             bool         `json:"short"`
-	NotifySubscribers bool         `json:"notifySubscribers"`
-	ThumbnailPath     string       `json:"thumbnailPath,omitempty"`
-	Video             *ytapi.Video `json:"video"`
+	// Short indicates whether Shorts validation and #Shorts tagging were applied.
+	Short bool `json:"short"`
+	// NotifySubscribers reflects the subscriber notification setting for videos.insert.
+	NotifySubscribers bool `json:"notifySubscribers"`
+	// ThumbnailPath is the custom thumbnail image path that would be uploaded via thumbnails.set.
+	ThumbnailPath string `json:"thumbnailPath,omitempty"`
+	// Video holds the constructed YouTube Data API v3 snippet and status resource.
+	Video *ytapi.Video `json:"video"`
 }
 
 // ServiceFactory builds an authenticated YouTube Data API service.
@@ -87,38 +124,46 @@ func NewUploader() *Uploader {
 }
 
 func defaultServiceFactory(ctx context.Context, opts UploadOptions, stderr io.Writer) (*ytapi.Service, error) {
-	secretPath, err := ResolveClientSecretPath(opts.ClientSecretPath)
+	return newYouTubeService(ctx, opts.ClientSecretPath, opts.TokenPath, stderr)
+}
+
+func newYouTubeService(ctx context.Context, clientSecretPath, tokenPath string, stderr io.Writer) (*ytapi.Service, error) {
+	secretPath, err := ResolveClientSecretPath(clientSecretPath)
 	if err != nil {
 		return nil, err
 	}
-	tokenPath, err := ResolveTokenPath(opts.TokenPath)
+	resolvedTokenPath, err := ResolveTokenPath(tokenPath)
 	if err != nil {
 		return nil, err
 	}
-	httpClient, err := Authenticate(ctx, secretPath, tokenPath, stderr)
+	httpClient, err := Authenticate(ctx, secretPath, resolvedTokenPath, stderr)
 	if err != nil {
 		return nil, err
 	}
 	return ytapi.NewService(ctx, option.WithHTTPClient(httpClient))
 }
 
+func runAuthOnly(ctx context.Context, clientSecretPath, tokenPath string, stderr io.Writer) error {
+	secretPath, err := ResolveClientSecretPath(clientSecretPath)
+	if err != nil {
+		return err
+	}
+	resolvedTokenPath, err := ResolveTokenPath(tokenPath)
+	if err != nil {
+		return err
+	}
+	if _, err := Authenticate(ctx, secretPath, resolvedTokenPath, stderr); err != nil {
+		return err
+	}
+	fmt.Fprintf(stderr, "OAuth token ready: %s\n", resolvedTokenPath)
+	return nil
+}
+
 // Upload validates inputs, optionally probes Shorts geometry, authenticates,
 // and uploads the video (plus optional thumbnail) to YouTube.
 func (u *Uploader) Upload(ctx context.Context, opts UploadOptions, stdout, stderr io.Writer) (UploadResult, error) {
 	if opts.AuthOnly {
-		secretPath, err := ResolveClientSecretPath(opts.ClientSecretPath)
-		if err != nil {
-			return UploadResult{}, err
-		}
-		tokenPath, err := ResolveTokenPath(opts.TokenPath)
-		if err != nil {
-			return UploadResult{}, err
-		}
-		if _, err := Authenticate(ctx, secretPath, tokenPath, stderr); err != nil {
-			return UploadResult{}, err
-		}
-		fmt.Fprintf(stderr, "OAuth token ready: %s\n", tokenPath)
-		return UploadResult{}, nil
+		return UploadResult{}, runAuthOnly(ctx, opts.ClientSecretPath, opts.TokenPath, stderr)
 	}
 
 	now := time.Now
@@ -261,11 +306,8 @@ func BuildVideo(opts UploadOptions, now time.Time) (*ytapi.Video, error) {
 		base := filepath.Base(opts.FilePath)
 		title = strings.TrimSpace(strings.TrimSuffix(base, filepath.Ext(base)))
 	}
-	if title == "" {
-		return nil, errors.New("video title cannot be empty")
-	}
-	if utf8.RuneCountInString(title) > maxTitleRunes {
-		return nil, fmt.Errorf("title exceeds %d characters", maxTitleRunes)
+	if err := validateTitle(title); err != nil {
+		return nil, err
 	}
 
 	desc, err := resolveDescription(opts.Description, opts.DescriptionFile)
@@ -279,8 +321,8 @@ func BuildVideo(opts UploadOptions, now time.Time) (*ytapi.Video, error) {
 			desc += "\n\n#Shorts"
 		}
 	}
-	if utf8.RuneCountInString(desc) > maxDescRunes {
-		return nil, fmt.Errorf("description exceeds %d characters", maxDescRunes)
+	if err := validateDescriptionLength(desc); err != nil {
+		return nil, err
 	}
 
 	tags := normalizeTags(opts.Tags)
@@ -290,39 +332,22 @@ func BuildVideo(opts UploadOptions, now time.Time) (*ytapi.Video, error) {
 		categoryID = defaultCategoryID
 	}
 
-	privacy := strings.ToLower(strings.TrimSpace(opts.Privacy))
-	if privacy == "" {
-		privacy = defaultPrivacy
-	}
-	switch privacy {
-	case "private", "unlisted", "public":
-	default:
-		return nil, fmt.Errorf("invalid privacy %q: must be private, unlisted, or public", opts.Privacy)
+	privacy, err := validatePrivacy(opts.Privacy, defaultPrivacy)
+	if err != nil {
+		return nil, err
 	}
 
-	license := strings.TrimSpace(opts.License)
-	if license == "" {
-		license = defaultLicense
-	}
-	switch license {
-	case "youtube", "creativeCommon":
-	default:
-		return nil, fmt.Errorf("invalid license %q: must be youtube or creativeCommon", opts.License)
+	license, err := validateLicense(opts.License, defaultLicense)
+	if err != nil {
+		return nil, err
 	}
 
 	var publishAt string
 	if strings.TrimSpace(opts.PublishAt) != "" {
-		if privacy != "private" {
-			return nil, errors.New("--publish-at requires --privacy private")
-		}
-		t, err := ParsePublishAt(opts.PublishAt, time.Local)
+		publishAt, err = validatePublishAt(opts.PublishAt, privacy, now)
 		if err != nil {
 			return nil, err
 		}
-		if !t.After(now) {
-			return nil, errors.New("--publish-at must be in the future")
-		}
-		publishAt = t.UTC().Format(time.RFC3339)
 	}
 
 	if opts.ThumbnailPath != "" {
@@ -426,4 +451,61 @@ func validateThumbnail(path string) error {
 	default:
 		return fmt.Errorf("unsupported thumbnail format %q: use .jpg, .png, .gif, or .bmp", filepath.Ext(path))
 	}
+}
+
+func validateTitle(title string) error {
+	if title == "" {
+		return errors.New("video title cannot be empty")
+	}
+	if utf8.RuneCountInString(title) > maxTitleRunes {
+		return fmt.Errorf("title exceeds %d characters", maxTitleRunes)
+	}
+	return nil
+}
+
+func validateDescriptionLength(desc string) error {
+	if utf8.RuneCountInString(desc) > maxDescRunes {
+		return fmt.Errorf("description exceeds %d characters", maxDescRunes)
+	}
+	return nil
+}
+
+func validatePrivacy(raw, fallback string) (string, error) {
+	privacy := strings.ToLower(strings.TrimSpace(raw))
+	if privacy == "" && fallback != "" {
+		privacy = fallback
+	}
+	switch privacy {
+	case "private", "unlisted", "public":
+		return privacy, nil
+	default:
+		return "", fmt.Errorf("invalid privacy %q: must be private, unlisted, or public", raw)
+	}
+}
+
+func validateLicense(raw, fallback string) (string, error) {
+	license := strings.TrimSpace(raw)
+	if license == "" && fallback != "" {
+		license = fallback
+	}
+	switch license {
+	case "youtube", "creativeCommon":
+		return license, nil
+	default:
+		return "", fmt.Errorf("invalid license %q: must be youtube or creativeCommon", raw)
+	}
+}
+
+func validatePublishAt(raw, privacy string, now time.Time) (string, error) {
+	if privacy != "private" {
+		return "", errors.New("--publish-at requires --privacy private")
+	}
+	t, err := ParsePublishAt(raw, time.Local)
+	if err != nil {
+		return "", err
+	}
+	if !t.After(now) {
+		return "", errors.New("--publish-at must be in the future")
+	}
+	return t.UTC().Format(time.RFC3339), nil
 }

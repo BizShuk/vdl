@@ -20,7 +20,7 @@ func TestYoutubeCmdHasUploadAndDownload(t *testing.T) {
 	for _, c := range cmd.YoutubeCmd.Commands() {
 		found[c.Name()] = true
 	}
-	for _, want := range []string{"download", "upload"} {
+	for _, want := range []string{"download", "modify", "upload"} {
 		if !found[want] {
 			t.Errorf("YoutubeCmd missing subcommand %q", want)
 		}
@@ -36,9 +36,20 @@ func TestUploadCmdFlags(t *testing.T) {
 		"client-secret", "token-file", "auth-only", "dry-run",
 	}
 	for _, name := range expected {
-		if ytcmd.UploadCmd.Flags().Lookup(name) == nil {
+		fl := ytcmd.UploadCmd.Flags().Lookup(name)
+		if fl == nil {
 			t.Errorf("UploadCmd missing flag %q", name)
+			continue
 		}
+		if fl.Usage == "" {
+			t.Errorf("UploadCmd flag %q has empty usage description", name)
+		}
+	}
+	if ytcmd.UploadCmd.Long == "" {
+		t.Error("UploadCmd.Long should not be empty")
+	}
+	if ytcmd.UploadCmd.Example == "" {
+		t.Error("UploadCmd.Example should not be empty")
 	}
 }
 
