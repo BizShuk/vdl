@@ -77,3 +77,29 @@ func TestRootFlags(t *testing.T) {
 		t.Fatal("RootCmd missing 'cookies-from' persistent flag")
 	}
 }
+
+func TestOutputFlag(t *testing.T) {
+	f := cmd.RootCmd.PersistentFlags().Lookup("output")
+	if f == nil || f.Shorthand != "o" {
+		t.Fatalf("RootCmd output flag = %+v, want shorthand 'o'", f)
+	}
+}
+
+func TestFlagValueIsNotTakenAsCommand(t *testing.T) {
+	const url = "https://youtu.be/abc"
+	for _, tt := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"-o", "youtube", url}, "vdl"},
+		{[]string{"-o", "clips", "youtube", url}, "youtube"},
+	} {
+		c, _, err := cmd.RootCmd.Find(tt.args)
+		if err != nil {
+			t.Fatalf("Find(%v) error: %v", tt.args, err)
+		}
+		if c.Name() != tt.want {
+			t.Errorf("Find(%v) = %q, want %q", tt.args, c.Name(), tt.want)
+		}
+	}
+}

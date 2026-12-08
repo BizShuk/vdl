@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// FileItem represents a single downloaded media file in the data directory.
+// FileItem represents a single downloaded media file in the download directory.
 type FileItem struct {
 	Name    string
 	Path    string
@@ -19,7 +19,7 @@ type FileItem struct {
 	ModTime time.Time
 }
 
-// LoadFiles reads the data directory and returns all downloaded media files.
+// LoadFiles returns the mp3 and mp4 files in dir, skipping unrelated files.
 func LoadFiles(dir string) ([]FileItem, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -35,7 +35,11 @@ func LoadFiles(dir string) ([]FileItem, error) {
 			continue
 		}
 		name := entry.Name()
-		if strings.HasPrefix(name, ".") || strings.HasSuffix(name, ".part") || strings.HasSuffix(name, ".vdl") {
+		if strings.HasPrefix(name, ".") {
+			continue
+		}
+		ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(name), "."))
+		if ext != "mp3" && ext != "mp4" {
 			continue
 		}
 		info, err := entry.Info()
@@ -43,7 +47,6 @@ func LoadFiles(dir string) ([]FileItem, error) {
 			continue
 		}
 
-		ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(name), "."))
 		items = append(items, FileItem{
 			Name:    name,
 			Path:    filepath.Join(dir, name),

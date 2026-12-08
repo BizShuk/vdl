@@ -54,8 +54,10 @@ vdl monitor    # alias: vdl m
 | `-type` / `--type` / `-t`     | `mp3`   | output format: `mp3` or `mp4`                        |
 | `-qtype` / `--qtype` / `-q`   | `3`     | quality tier `1` (lowest) to `5` (highest)           |
 | `-cookies-from` / `--cookies-from` | —  | browser to read cookies from (chrome, firefox, etc.) |
+| `-output` / `--output` / `-o` | `~/Downloads` | download directory                             |
 
-Downloads land in `~/.config/vdl/data` (fixed).
+The output directory is created if absent. `vdl monitor` lists the mp3/mp4 files
+in the same default directory, and also accepts `-o`.
 
 Multiple URLs may be passed; each is downloaded with the same settings.
 Playlist URLs download only the single referenced video.
@@ -86,6 +88,9 @@ vdl instagram -t mp4 -q 5 https://instagram.com/reel/ABC/  # via instagram subco
 vdl -type mp4 https://tiktok.com/@user/video/123
 vdl -type mp4 https://x.com/user/status/123
 
+# Custom output directory
+vdl -o ~/Music https://youtu.be/VIDEO_ID
+
 # Explicit cookie browser override
 vdl -cookies-from firefox https://instagram.com/reel/ABC123/
 
@@ -98,7 +103,7 @@ vdl youtube modify --title "Updated Title" --privacy public dQw4w9WgXcQ
 vdl config                                                  # prints ~/.config/vdl
 vdl m                                                       # interactive TUI
 vdl music-recognition song1.mp3 song2.mp3                   # ID3 + AcoustID ($0)
-vdl music-recognition --api ~/.config/vdl/data              # also fallback to AudD / ACRCloud
+vdl music-recognition --api ~/Downloads                     # also fallback to AudD / ACRCloud
 ```
 
 ## YouTube Upload (`youtube upload`)

@@ -14,9 +14,9 @@ var MonitorCmd = &cobra.Command{
 	Aliases: []string{"m"},
 	Short:   "Interactive TUI to browse downloaded files",
 	RunE: func(c *cobra.Command, args []string) error {
-		dir, err := config.EnsureDataDir()
+		dir, err := config.EnsureOutputDir(OutputFlag)
 		if err != nil {
-			return fmt.Errorf("ensure data directory: %w", err)
+			return fmt.Errorf("ensure output directory: %w", err)
 		}
 		return tui.Run(dir)
 	},

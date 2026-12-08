@@ -29,6 +29,7 @@ vdl music-recognition [flags] <path>... # 辨識歌名 (支援多檔案與資料
 | `-type` / `--type` / `-t` | `mp3` | 輸出格式 `mp3` 或 `mp4` |
 | `-qtype` / `--qtype` / `-q` | `3` | 品質等級 `1` (最低) ~ `5` (最高) |
 | `-cookies-from` / `--cookies-from` | — | 從瀏覽器讀 cookies (`chrome`, `firefox`, `safari` ...) |
+| `-output` / `--output` / `-o` | `~/Downloads` | 下載目錄, 不存在會自動建立 |
 
 注意: 預設是 `mp3`. 使用者要「影片」時務必加 `-t mp4`.
 
@@ -60,7 +61,7 @@ Reddit, Vimeo 與其他 yt-dlp 支援的網站走自動判斷 (generic), 沒有�
 | 命令 | 用途 |
 | --- | --- |
 | `vdl config` | 印出設定目錄 (`~/.config/vdl`) |
-| `vdl monitor` (`vdl m`) | 互動式 TUI, 瀏覽已下載檔案 |
+| `vdl monitor` (`vdl m`) | 互動式 TUI, 瀏覽 `~/Downloads` (或 `-o <dir>`) 內的 mp3/mp4 |
 | `vdl music-recognition` (`vdl mr`) | 辨識音訊/影片歌名 (ID3 -> AcoustID/MusicBrainz -> 選用商業 API) |
 
 ## YouTube 上傳 (`youtube upload`)
@@ -170,13 +171,13 @@ API key 可透過環境變數或寫入 `~/.config/vdl/.env`:
 
 ```bash
 vdl music-recognition song1.mp3 song2.mp3            # 預設: ID3 -> AcoustID/MusicBrainz
-vdl mr ~/.config/vdl/data                            # 批次掃描整個資料夾
+vdl mr ~/Downloads                                   # 批次掃描整個資料夾
 vdl mr --qps 1 --api unknown1.mp3 unknown2.mp3       # 限制全局 1 QPS, 認不出時打商業 API
 ```
 
 ## 輸出契約
 
-- 下載檔案固定存到 `~/.config/vdl/data`, 沒有輸出目錄旗標; 需要別處就在下載後 `mv`.
+- 下載檔案預設存到 `~/Downloads`; 需要別處用 `-o <dir>` 指定.
 - 下載成功時 stdout `只有檔案路徑`, 每個 URL 一行; 進度, banner 與錯誤都在 stderr.
 - `music-recognition` 成功時 stdout 列出 `original -> new (by method)`, 進度與警告走 stderr.
 - `youtube upload` 成功時 stdout 只輸出上傳後的 YouTube 網址 (`https://youtu.be/<id>` 或 `https://youtube.com/shorts/<id>`), 進度與 OAuth 提示走 stderr.
@@ -184,7 +185,7 @@ vdl mr --qps 1 --api unknown1.mp3 unknown2.mp3       # 限制全局 1 QPS, 認�
 
 ```bash
 open "$(vdl -t mp4 https://instagram.com/reel/ABC123/)"
-path=$(vdl -q 5 https://youtu.be/VIDEO_ID) && mv "$path" ~/Music/
+vdl -q 5 -o ~/Music https://youtu.be/VIDEO_ID
 ```
 
 ## 範例

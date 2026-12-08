@@ -67,6 +67,7 @@ func TestLoadFiles(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(tempDir, "song1.mp3"), []byte("audio"), 0o644)
 	_ = os.WriteFile(filepath.Join(tempDir, "video1.mp4"), []byte("video"), 0o644)
 	_ = os.WriteFile(filepath.Join(tempDir, "temp.part"), []byte("part"), 0o644)
+	_ = os.WriteFile(filepath.Join(tempDir, "invoice.pdf"), []byte("pdf"), 0o644)
 	_ = os.WriteFile(filepath.Join(tempDir, ".hidden"), []byte("hidden"), 0o644)
 
 	items, err := LoadFiles(tempDir)

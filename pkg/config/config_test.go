@@ -3,7 +3,6 @@ package config
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -32,30 +31,31 @@ func TestDirFallsBackToHome(t *testing.T) {
 	}
 }
 
-func TestDataDirIsSubpath(t *testing.T) {
-	got, err := DataDir()
+func TestEnsureOutputDir(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	work := t.TempDir()
+	t.Chdir(work)
+	cwd, err := os.Getwd()
 	if err != nil {
-		t.Fatalf("DataDir() error: %v", err)
+		t.Fatal(err)
 	}
-	if !strings.HasSuffix(got, filepath.Join("vdl", "data")) {
-		t.Errorf("DataDir() = %q, should end with vdl/data", got)
-	}
-}
 
-func TestEnsureDataDirCreatesDirectory(t *testing.T) {
-	tmp := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", tmp)
-
-	dir, err := EnsureDataDir()
-	if err != nil {
-		t.Fatalf("EnsureDataDir() error: %v", err)
-	}
-	info, err := os.Stat(dir)
-	if err != nil {
-		t.Fatalf("stat(%q) error: %v", dir, err)
-	}
-	if !info.IsDir() {
-		t.Errorf("%q is not a directory", dir)
+	for path, want := range map[string]string{
+		"":                              filepath.Join(home, "Downloads"),
+		filepath.Join("clips", "new"):   filepath.Join(cwd, "clips", "new"),
+		filepath.Join(home, "explicit"): filepath.Join(home, "explicit"),
+	} {
+		got, err := EnsureOutputDir(path)
+		if err != nil {
+			t.Fatalf("EnsureOutputDir(%q) error: %v", path, err)
+		}
+		if got != want {
+			t.Errorf("EnsureOutputDir(%q) = %q, want %q", path, got, want)
+		}
+		if info, err := os.Stat(got); err != nil || !info.IsDir() {
+			t.Errorf("%q was not created as a directory", got)
+		}
 	}
 }
 

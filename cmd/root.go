@@ -20,6 +20,7 @@ var (
 	MediaTypeFlag string
 	QualityFlag   int
 	CookieBrowser string
+	OutputFlag    string
 )
 
 // RootCmd is the top-level command.
@@ -29,6 +30,7 @@ var RootCmd = &cobra.Command{
 	Long: `vdl downloads video/audio URLs from YouTube, Instagram, TikTok, Twitter/X,
 Facebook, Reddit, Vimeo, Bilibili and more at quality tiers 1~5.
 Output contract: stdout carries only the resulting file path, progress goes to stderr.`,
+	Args:          cobra.ArbitraryArgs, // bare URLs are not subcommands
 	SilenceUsage:  true,
 	SilenceErrors: true,
 	RunE: func(c *cobra.Command, args []string) error {
@@ -52,7 +54,7 @@ var downloadCmd = &cobra.Command{
 	},
 }
 
-// Execute executes the root command, automatically routing URLs to download.
+// Execute normalizes single-dash long flags and runs the root command.
 func Execute() {
 	if len(os.Args) > 1 {
 		// Normalize single-dash flags to double-dash for seamless compatibility with ytdl
@@ -64,22 +66,9 @@ func Execute() {
 				os.Args[i] = "-" + arg
 			} else if strings.HasPrefix(arg, "-cookies-from") && !strings.HasPrefix(arg, "--cookies-from") {
 				os.Args[i] = "-" + arg
+			} else if arg == "-output" || strings.HasPrefix(arg, "-output=") {
+				os.Args[i] = "-" + arg
 			}
-		}
-
-		firstNonFlag := ""
-		for _, arg := range os.Args[1:] {
-			if !strings.HasPrefix(arg, "-") {
-				firstNonFlag = arg
-				break
-			}
-		}
-		if firstNonFlag != "" && !IsKnownCommand(firstNonFlag) {
-			// Prepend "download" subcommand
-			newArgs := make([]string, 0, len(os.Args)+1)
-			newArgs = append(newArgs, os.Args[0], "download")
-			newArgs = append(newArgs, os.Args[1:]...)
-			os.Args = newArgs
 		}
 	}
 
@@ -87,24 +76,6 @@ func Execute() {
 		fmt.Fprintf(os.Stderr, "vdl: %v\n", err)
 		os.Exit(1)
 	}
-}
-
-// IsKnownCommand reports whether name matches a known subcommand or alias.
-func IsKnownCommand(name string) bool {
-	if name == "help" || name == "completion" {
-		return true
-	}
-	for _, c := range RootCmd.Commands() {
-		if c.Name() == name {
-			return true
-		}
-		for _, alias := range c.Aliases {
-			if alias == name {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // RunDownload downloads the given URLs using platform detection and services.
@@ -117,9 +88,9 @@ func RunDownload(urls []string) error {
 		return err
 	}
 
-	outputDir, err := config.EnsureDataDir()
+	outputDir, err := config.EnsureOutputDir(OutputFlag)
 	if err != nil {
-		return fmt.Errorf("ensure data directory: %w", err)
+		return fmt.Errorf("ensure output directory: %w", err)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -161,6 +132,7 @@ func init() {
 	RootCmd.PersistentFlags().StringVarP(&MediaTypeFlag, "type", "t", string(download.TYPE_DEFAULT), "output format: mp3 or mp4")
 	RootCmd.PersistentFlags().IntVarP(&QualityFlag, "qtype", "q", download.QUALITY_DEFAULT, "quality tier 1 (lowest) to 5 (highest)")
 	RootCmd.PersistentFlags().StringVar(&CookieBrowser, "cookies-from", "", "browser to read cookies from (chrome, firefox, safari, etc.)")
+	RootCmd.PersistentFlags().StringVarP(&OutputFlag, "output", "o", "", "download directory, created if absent (default ~/Downloads)")
 
 	RootCmd.AddCommand(downloadCmd)
 }

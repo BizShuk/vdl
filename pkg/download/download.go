@@ -54,7 +54,8 @@ func (r Request) Args(pathFile string) []string {
 		"--progress",
 		"--newline",
 		"--print-to-file", "after_move:filepath", pathFile,
-		"--output", filepath.Join(outputDir, "%(title)s.%(ext)s"),
+		// Escape % so a directory name is never read as a yt-dlp template field.
+		"--output", filepath.Join(strings.ReplaceAll(outputDir, "%", "%%"), "%(title)s.%(ext)s"),
 	}
 	args = append(args, FormatArgs(r.Type, r.Quality)...)
 	if len(r.ExtraArgs) > 0 {

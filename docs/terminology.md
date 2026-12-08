@@ -11,7 +11,7 @@
 | Format Selector    | yt-dlp 的 `--format` 參數值，決定要下載的串流組合                        |
 | Output Contract    | stdout 只輸出檔案路徑，所有其他資訊走 stderr                            |
 | TUI Monitor        | Bubble Tea 打造的互動式下載清單瀏覽器                                   |
-| Data Dir           | 固定的下載輸出目錄 `~/.config/vdl/data`                                  |
+| Output Dir         | 下載輸出目錄，預設 `~/Downloads`，可用 `--output` / `-o` 指定            |
 | Config Dir         | 應用設定根目錄 `~/.config/vdl`，支援 XDG_CONFIG_HOME                     |
 | Runtime Check      | 下載前先驗 yt-dlp 與 ffmpeg 是否存在於 PATH                             |
 | Pre-normalization  | 在 Cobra 解析前將單破折號長旗標 (`-type`, `-qtype`) 轉為 POSIX 標準長旗標 |

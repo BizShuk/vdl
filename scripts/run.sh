@@ -8,7 +8,7 @@ PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/vdl"
 WORKSPACE_LINK="$PROJECT_ROOT/tmp/config"
 
-mkdir -p "$CONFIG_DIR/data" "$CONFIG_DIR/logs" "$PROJECT_ROOT/tmp"
+mkdir -p "$CONFIG_DIR/logs" "$PROJECT_ROOT/tmp"
 
 ln -sfn "$CONFIG_DIR" "$WORKSPACE_LINK"
 echo "已備妥設定目錄與工作區軟連結：$WORKSPACE_LINK -> $CONFIG_DIR"

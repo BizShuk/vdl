@@ -34,23 +34,22 @@ func EnsureDir() (string, error) {
 	return dir, nil
 }
 
-// DataDir returns the data directory path (<configDir>/data) without touching the filesystem.
-func DataDir() (string, error) {
-	dir, err := Dir()
-	if err != nil {
-		return "", err
+// EnsureOutputDir returns the absolute download directory, creating it if absent.
+// An empty path selects ~/Downloads.
+func EnsureOutputDir(path string) (string, error) {
+	if path == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", fmt.Errorf("resolve home directory: %w", err)
+		}
+		path = filepath.Join(home, "Downloads")
 	}
-	return filepath.Join(dir, "data"), nil
-}
-
-// EnsureDataDir returns the data directory, creating it if absent.
-func EnsureDataDir() (string, error) {
-	dir, err := DataDir()
+	dir, err := filepath.Abs(path)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("resolve output directory: %w", err)
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return "", fmt.Errorf("create data directory: %w", err)
+		return "", fmt.Errorf("create output directory: %w", err)
 	}
 	return dir, nil
 }
