@@ -13,6 +13,7 @@ import (
 	_ "github.com/bizshuk/vdl/cmd/tiktok"
 	_ "github.com/bizshuk/vdl/cmd/twitter"
 	_ "github.com/bizshuk/vdl/cmd/youtube"
+	"github.com/spf13/cobra"
 
 	_ "github.com/bizshuk/vdl/svc/bilibili"
 	_ "github.com/bizshuk/vdl/svc/facebook"
@@ -82,6 +83,61 @@ func TestOutputFlag(t *testing.T) {
 	f := cmd.RootCmd.PersistentFlags().Lookup("output")
 	if f == nil || f.Shorthand != "o" {
 		t.Fatalf("RootCmd output flag = %+v, want shorthand 'o'", f)
+	}
+}
+
+func TestDownloadAliasFetch(t *testing.T) {
+	var downloads []*cobra.Command
+	var walk func(*cobra.Command)
+	walk = func(c *cobra.Command) {
+		if c.Name() == "download" {
+			downloads = append(downloads, c)
+		}
+		for _, child := range c.Commands() {
+			walk(child)
+		}
+	}
+	walk(cmd.RootCmd)
+
+	if len(downloads) != 7 {
+		t.Fatalf("download commands = %d, want 7 (root + 6 platforms)", len(downloads))
+	}
+	for _, c := range downloads {
+		found := false
+		for _, alias := range c.Aliases {
+			if alias == "fetch" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("%s missing alias fetch", c.CommandPath())
+		}
+	}
+
+	cases := [][]string{
+		{"fetch", "https://youtu.be/abc"},
+		{"download", "https://youtu.be/abc"},
+		{"youtube", "fetch", "https://youtu.be/abc"},
+		{"yt", "fetch", "https://youtu.be/abc"},
+		{"instagram", "fetch", "https://instagram.com/reel/x"},
+		{"ig", "fetch", "https://instagram.com/reel/x"},
+		{"tiktok", "fetch", "https://tiktok.com/@u/video/1"},
+		{"twitter", "fetch", "https://x.com/u/status/1"},
+		{"x", "fetch", "https://x.com/u/status/1"},
+		{"facebook", "fetch", "https://facebook.com/watch/?v=1"},
+		{"fb", "fetch", "https://facebook.com/watch/?v=1"},
+		{"bilibili", "fetch", "https://bilibili.com/video/BV1"},
+		{"bili", "fetch", "https://bilibili.com/video/BV1"},
+	}
+	for _, args := range cases {
+		c, _, err := cmd.RootCmd.Find(args)
+		if err != nil {
+			t.Fatalf("Find(%v): %v", args, err)
+		}
+		if c.Name() != "download" {
+			t.Errorf("Find(%v) = %q, want download", args, c.Name())
+		}
 	}
 }
 

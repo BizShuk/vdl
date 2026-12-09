@@ -28,6 +28,10 @@ vdl [flags] <url>...
 # 或透過平台子命令
 vdl <platform> [flags] <url>...
 
+# download 的 alias 是 fetch (根命令與各平台子命令)
+vdl fetch [flags] <url>...
+vdl <platform> fetch [flags] <url>...
+
 # 工具命令
 vdl config
 vdl monitor    # alias: vdl m
@@ -46,6 +50,7 @@ vdl monitor    # alias: vdl m
 | `twitter` (`x`)       | download from Twitter/X                      |
 | `facebook` (`fb`)     | download from Facebook                       |
 | `bilibili` (`bili`)   | download from Bilibili                       |
+| `download` (`fetch`)  | same as a bare URL; also `vdl <platform> fetch` |
 
 ### Flags
 

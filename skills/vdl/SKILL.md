@@ -19,7 +19,9 @@ which vdl || (cd <vdl repo> && pnpm run install)   # 安裝 vdl 本身 (go insta
 
 ```bash
 vdl [flags] <url>...                    # 自動判斷平台下載
+vdl fetch [flags] <url>...              # download 的 alias, 行為相同
 vdl <platform> [flags] <url>...         # 明確指定平台下載
+vdl <platform> fetch [flags] <url>...   # 平台 download 的 alias
 vdl youtube upload [flags] <video-file> # 上傳影片或 Shorts 至 YouTube
 vdl music-recognition [flags] <path>... # 辨識歌名 (支援多檔案與資料夾)
 ```
@@ -60,6 +62,7 @@ Reddit, Vimeo 與其他 yt-dlp 支援的網站走自動判斷 (generic), 沒有�
 
 | 命令 | 用途 |
 | --- | --- |
+| `vdl download` (`vdl fetch`) | 與直接給 URL 相同; `vdl <platform> fetch` 亦同 |
 | `vdl config` | 印出設定目錄 (`~/.config/vdl`) |
 | `vdl monitor` (`vdl m`) | 互動式 TUI, 瀏覽 `~/Downloads` (或 `-o <dir>`) 內的 mp3/mp4 |
 | `vdl music-recognition` (`vdl mr`) | 辨識音訊/影片歌名 (ID3 -> AcoustID/MusicBrainz -> 選用商業 API) |

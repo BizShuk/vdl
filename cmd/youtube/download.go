@@ -7,8 +7,9 @@ import (
 
 // DownloadCmd is the second-layer download verb for YouTube.
 var DownloadCmd = &cobra.Command{
-	Use:   "download [flags] <url>...",
-	Short: "Download specified YouTube video URLs",
+	Use:     "download [flags] <url>...",
+	Aliases: []string{"fetch"},
+	Short:   "Download specified YouTube video URLs",
 	RunE: func(c *cobra.Command, args []string) error {
 		if len(args) == 0 {
 			return c.Help()

@@ -43,9 +43,10 @@ Output contract: stdout carries only the resulting file path, progress goes to s
 
 // downloadCmd handles direct URL arguments when dispatched.
 var downloadCmd = &cobra.Command{
-	Use:    "download [flags] <url>...",
-	Short:  "Download specified video URLs",
-	Hidden: true,
+	Use:     "download [flags] <url>...",
+	Aliases: []string{"fetch"},
+	Short:   "Download specified video URLs",
+	Hidden:  true,
 	RunE: func(c *cobra.Command, args []string) error {
 		if len(args) == 0 {
 			return c.Help()
