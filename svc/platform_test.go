@@ -103,3 +103,41 @@ func TestExtraArgs(t *testing.T) {
 		t.Errorf("ExtraArgs(\"chrome\") = %v, want [--cookies-from-browser chrome]", args)
 	}
 }
+
+func TestEffectiveInstagramDefaults(t *testing.T) {
+	if got := svc.EffectiveQuality("instagram", 3, false); got != 5 {
+		t.Errorf("unset instagram quality = %d, want 5", got)
+	}
+	if got := svc.EffectiveQuality("instagram", 2, true); got != 2 {
+		t.Errorf("explicit instagram quality = %d, want 2", got)
+	}
+	if got := svc.EffectiveQuality("youtube", 3, false); got != 3 {
+		t.Errorf("unset youtube quality = %d, want 3", got)
+	}
+	if got := svc.EffectiveSleep("instagram", 0, false); got != svc.InstagramSleepDefault {
+		t.Errorf("unset instagram sleep = %v, want %v", got, svc.InstagramSleepDefault)
+	}
+	if got := svc.EffectiveSleep("instagram", 0, true); got != 0 {
+		t.Errorf("explicit instagram sleep 0 = %v, want 0", got)
+	}
+	if got := svc.EffectiveSleep("youtube", 0, false); got != 0 {
+		t.Errorf("unset youtube sleep = %v, want 0", got)
+	}
+}
+
+func TestYtdlpExtra(t *testing.T) {
+	opts := svc.Options{CookieFile: "/tmp/cookies.txt", SleepRequests: 1.5}
+	args := opts.YtdlpExtra([]string{"--cookies-from-browser", "chrome"})
+	want := []string{"--cookies-from-browser", "chrome", "--cookies", "/tmp/cookies.txt", "--sleep-requests", "1.5"}
+	if len(args) != len(want) {
+		t.Fatalf("YtdlpExtra = %v, want %v", args, want)
+	}
+	for i := range want {
+		if args[i] != want[i] {
+			t.Fatalf("YtdlpExtra = %v, want %v", args, want)
+		}
+	}
+	if got := (svc.Options{}).YtdlpExtra(nil); len(got) != 0 {
+		t.Errorf("empty YtdlpExtra = %v, want empty", got)
+	}
+}

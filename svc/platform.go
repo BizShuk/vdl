@@ -17,6 +17,42 @@ type Options struct {
 	Quality       int
 	OutputDir     string
 	CookieBrowser string
+	CookieFile    string
+	// SleepRequests is seconds between yt-dlp extractor requests. Zero omits the flag.
+	SleepRequests float64
+}
+
+// InstagramSleepDefault is applied when Instagram is detected and --sleep-requests was not set.
+const InstagramSleepDefault = 1.0
+
+// EffectiveQuality returns the tier actually sent to yt-dlp.
+// Instagram clips are short, so an unset -qtype uses the uncapped tier.
+func EffectiveQuality(platform string, tier int, explicit bool) int {
+	if !explicit && platform == "instagram" {
+		return download.QUALITY_MAX
+	}
+	return tier
+}
+
+// EffectiveSleep returns seconds between extractor requests.
+// Instagram gets InstagramSleepDefault when the flag was not set.
+func EffectiveSleep(platform string, seconds float64, explicit bool) float64 {
+	if !explicit && platform == "instagram" {
+		return InstagramSleepDefault
+	}
+	return seconds
+}
+
+// YtdlpExtra appends cookie-file and sleep flags after a platform's browser-cookie args.
+func (o Options) YtdlpExtra(browserArgs []string) []string {
+	args := append([]string{}, browserArgs...)
+	if o.CookieFile != "" {
+		args = append(args, "--cookies", o.CookieFile)
+	}
+	if o.SleepRequests > 0 {
+		args = append(args, "--sleep-requests", fmt.Sprintf("%g", o.SleepRequests))
+	}
+	return args
 }
 
 // Platform defines the capabilities and settings of a video source site.

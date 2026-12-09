@@ -46,7 +46,7 @@ func (s *Service) Download(ctx context.Context, opts svc.Options, stdout, stderr
 		Type:      opts.Type,
 		Quality:   opts.Quality,
 		OutputDir: opts.OutputDir,
-		ExtraArgs: s.ExtraArgs(opts.CookieBrowser),
+		ExtraArgs: opts.YtdlpExtra(s.ExtraArgs(opts.CookieBrowser)),
 	}
 	return download.Run(ctx, req, stdout, stderr)
 }

@@ -31,6 +31,8 @@ vdl music-recognition [flags] <path>... # 辨識歌名 (支援多檔案與資料
 | `-type` / `--type` / `-t` | `mp3` | 輸出格式 `mp3` 或 `mp4` |
 | `-qtype` / `--qtype` / `-q` | `3` | 品質等級 `1` (最低) ~ `5` (最高) |
 | `-cookies-from` / `--cookies-from` | — | 從瀏覽器讀 cookies (`chrome`, `firefox`, `safari` ...) |
+| `-cookies` / `--cookies` | — | Netscape cookie 檔, 與 `-cookies-from` 互斥 |
+| `-sleep-requests` / `--sleep-requests` | `0` (Instagram 未指定時 `1`) | yt-dlp 兩次 extractor 請求之間的秒數 |
 | `-output` / `--output` / `-o` | `~/Downloads` | 下載目錄, 不存在會自動建立 |
 
 注意: 預設是 `mp3`. 使用者要「影片」時務必加 `-t mp4`.
@@ -44,6 +46,8 @@ vdl music-recognition [flags] <path>... # 辨識歌名 (支援多檔案與資料
 | 3 | 720p | 192 kbps |
 | 4 | 1080p | 256 kbps |
 | 5 | 不設上限 (best) | 320 kbps |
+
+Instagram 未帶 `-q` 時用等級 `5`. 其他平台維持 `3`.
 
 ## 平台子命令
 
@@ -210,7 +214,7 @@ vdl mr --api ~/Music/untagged/                         # 批次辨識歌名
 | 找不到 `yt-dlp` / `ffmpeg` / `ffprobe` | `brew install yt-dlp ffmpeg` |
 | 找不到 `fpcalc` | `brew install chromaprint` |
 | `ACOUSTID_API_KEY not set` | 申請免費 AcoustID API key 並設定 env 或寫入 `~/.config/vdl/.env` |
-| Instagram / Facebook 要求登入或回空結果 | 加 `-cookies-from <browser>`, 用已登入的瀏覽器 |
+| Instagram / Facebook 要求登入或回空結果 | 加 `-cookies-from <browser>` 或 `-cookies <file>` |
 | 某平台突然全部失敗 | 多半是 `yt-dlp` 過舊: `brew upgrade yt-dlp` |
 | 拿到 mp3 但要影片 | 補 `-t mp4` |
 | `OAuth client secret not found` | 從 Google Cloud Console 下載 Desktop OAuth 憑證放至 `~/.config/vdl/youtube_client_secret.json` 或設 `--client-secret` |

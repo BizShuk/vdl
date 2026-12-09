@@ -17,10 +17,14 @@ import (
 
 var (
 	// Root and persistent flags
-	MediaTypeFlag string
-	QualityFlag   int
-	CookieBrowser string
-	OutputFlag    string
+	MediaTypeFlag   string
+	QualityFlag     int
+	CookieBrowser   string
+	CookieFile      string
+	SleepRequests   float64
+	OutputFlag      string
+	qualityExplicit bool
+	sleepExplicit   bool
 )
 
 // RootCmd is the top-level command.
@@ -30,8 +34,12 @@ var RootCmd = &cobra.Command{
 	Long: `vdl downloads video/audio URLs from YouTube, Instagram, TikTok, Twitter/X,
 Facebook, Reddit, Vimeo, Bilibili and more at quality tiers 1~5.
 Output contract: stdout carries only the resulting file path, progress goes to stderr.`,
-	Args:          cobra.ArbitraryArgs, // bare URLs are not subcommands
-	SilenceUsage:  true,
+	Args:         cobra.ArbitraryArgs, // bare URLs are not subcommands
+	SilenceUsage: true,
+	PersistentPreRun: func(c *cobra.Command, _ []string) {
+		qualityExplicit = c.Flags().Changed("qtype")
+		sleepExplicit = c.Flags().Changed("sleep-requests")
+	},
 	SilenceErrors: true,
 	RunE: func(c *cobra.Command, args []string) error {
 		if len(args) == 0 {
@@ -67,6 +75,10 @@ func Execute() {
 				os.Args[i] = "-" + arg
 			} else if strings.HasPrefix(arg, "-cookies-from") && !strings.HasPrefix(arg, "--cookies-from") {
 				os.Args[i] = "-" + arg
+			} else if (arg == "-cookies" || strings.HasPrefix(arg, "-cookies=")) && !strings.HasPrefix(arg, "--cookies") {
+				os.Args[i] = "-" + arg
+			} else if strings.HasPrefix(arg, "-sleep-requests") && !strings.HasPrefix(arg, "--sleep-requests") {
+				os.Args[i] = "-" + arg
 			} else if arg == "-output" || strings.HasPrefix(arg, "-output=") {
 				os.Args[i] = "-" + arg
 			}
@@ -88,6 +100,17 @@ func RunDownload(urls []string) error {
 	if err := download.ValidateQuality(QualityFlag); err != nil {
 		return err
 	}
+	if SleepRequests < 0 {
+		return fmt.Errorf("unknown --sleep-requests %g: want >= 0", SleepRequests)
+	}
+	if CookieFile != "" && CookieBrowser != "" && CookieBrowser != "none" {
+		return fmt.Errorf("--cookies and --cookies-from are mutually exclusive")
+	}
+	if CookieFile != "" {
+		if _, err := os.Stat(CookieFile); err != nil {
+			return fmt.Errorf("cookie file: %w", err)
+		}
+	}
 
 	outputDir, err := config.EnsureOutputDir(OutputFlag)
 	if err != nil {
@@ -107,19 +130,24 @@ func RunDownload(urls []string) error {
 		if cb == "none" {
 			cb = ""
 		}
-		if cb == "" && p.NeedsCookies() {
-			fmt.Fprintf(os.Stderr, "    hint: %s may need cookies. If download fails, try: --cookies-from chrome\n", p.Label())
+		if cb == "" && CookieFile == "" && p.NeedsCookies() {
+			fmt.Fprintf(os.Stderr, "    hint: %s may need cookies. If download fails, try: --cookies-from chrome or --cookies <file>\n", p.Label())
 		}
+
+		quality := svc.EffectiveQuality(p.Name(), QualityFlag, qualityExplicit)
+		sleep := svc.EffectiveSleep(p.Name(), SleepRequests, sleepExplicit)
 
 		opts := svc.Options{
 			URL:           rawURL,
 			Type:          mediaType,
-			Quality:       QualityFlag,
+			Quality:       quality,
 			OutputDir:     outputDir,
 			CookieBrowser: cb,
+			CookieFile:    CookieFile,
+			SleepRequests: sleep,
 		}
 
-		fmt.Fprintf(os.Stderr, "==> %s [%s] [%s %s]\n", rawURL, p.Label(), mediaType, download.Describe(mediaType, QualityFlag))
+		fmt.Fprintf(os.Stderr, "==> %s [%s] [%s %s]\n", rawURL, p.Label(), mediaType, download.Describe(mediaType, quality))
 		if err := p.Download(ctx, opts, os.Stdout, os.Stderr); err != nil {
 			return err
 		}
@@ -133,6 +161,8 @@ func init() {
 	RootCmd.PersistentFlags().StringVarP(&MediaTypeFlag, "type", "t", string(download.TYPE_DEFAULT), "output format: mp3 or mp4")
 	RootCmd.PersistentFlags().IntVarP(&QualityFlag, "qtype", "q", download.QUALITY_DEFAULT, "quality tier 1 (lowest) to 5 (highest)")
 	RootCmd.PersistentFlags().StringVar(&CookieBrowser, "cookies-from", "", "browser to read cookies from (chrome, firefox, safari, etc.)")
+	RootCmd.PersistentFlags().StringVar(&CookieFile, "cookies", "", "Netscape cookie file passed to yt-dlp (alternative to --cookies-from)")
+	RootCmd.PersistentFlags().Float64Var(&SleepRequests, "sleep-requests", 0, "seconds to sleep between yt-dlp extractor requests (Instagram defaults to 1 when unset)")
 	RootCmd.PersistentFlags().StringVarP(&OutputFlag, "output", "o", "", "download directory, created if absent (default ~/Downloads)")
 
 	RootCmd.AddCommand(downloadCmd)
@@ -147,6 +177,10 @@ func normalizeFlags(f *pflag.FlagSet, name string) pflag.NormalizedName {
 		return pflag.NormalizedName("qtype")
 	case "cookies-from":
 		return pflag.NormalizedName("cookies-from")
+	case "cookies":
+		return pflag.NormalizedName("cookies")
+	case "sleep-requests":
+		return pflag.NormalizedName("sleep-requests")
 	}
 	return pflag.NormalizedName(name)
 }

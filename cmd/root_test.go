@@ -77,6 +77,12 @@ func TestRootFlags(t *testing.T) {
 	if cookieFlag == nil {
 		t.Fatal("RootCmd missing 'cookies-from' persistent flag")
 	}
+	if cmd.RootCmd.PersistentFlags().Lookup("cookies") == nil {
+		t.Fatal("RootCmd missing 'cookies' persistent flag")
+	}
+	if cmd.RootCmd.PersistentFlags().Lookup("sleep-requests") == nil {
+		t.Fatal("RootCmd missing 'sleep-requests' persistent flag")
+	}
 }
 
 func TestOutputFlag(t *testing.T) {

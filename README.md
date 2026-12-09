@@ -59,6 +59,8 @@ vdl monitor    # alias: vdl m
 | `-type` / `--type` / `-t`     | `mp3`   | output format: `mp3` or `mp4`                        |
 | `-qtype` / `--qtype` / `-q`   | `3`     | quality tier `1` (lowest) to `5` (highest)           |
 | `-cookies-from` / `--cookies-from` | —  | browser to read cookies from (chrome, firefox, etc.) |
+| `-cookies` / `--cookies` | — | Netscape cookie file (alternative to `-cookies-from`; the two cannot be combined) |
+| `-sleep-requests` / `--sleep-requests` | `0` (Instagram `1` when unset) | seconds between yt-dlp extractor requests |
 | `-output` / `--output` / `-o` | `~/Downloads` | download directory                             |
 
 The output directory is created if absent. `vdl monitor` lists the mp3/mp4 files
@@ -76,6 +78,8 @@ Playlist URLs download only the single referenced video.
 | 3        | 720p                         | 192 kbps                    |
 | 4        | 1080p                        | 256 kbps                    |
 | 5        | best available (uncapped)    | 320 kbps                    |
+
+Instagram leaves `-qtype` unset at tier `5` (best). Other platforms stay at `3`. Pass `-q` to override.
 
 ## Examples
 
@@ -96,8 +100,9 @@ vdl -type mp4 https://x.com/user/status/123
 # Custom output directory
 vdl -o ~/Music https://youtu.be/VIDEO_ID
 
-# Explicit cookie browser override
+# Explicit cookie browser override, or a cookie file
 vdl -cookies-from firefox https://instagram.com/reel/ABC123/
+vdl -cookies ~/cookies.txt --sleep-requests 2 https://instagram.com/reel/ABC123/
 
 # YouTube Upload / Modify
 vdl youtube upload --short --title "My Short" --publish-at "2026-12-20 18:00" clip.mp4
@@ -180,4 +185,5 @@ required when `music-recognition` falls back to AcoustID fingerprinting.
 
 ```bash
 brew install yt-dlp ffmpeg chromaprint
+go install github.com/bizshuk/vdl@latest
 ```
