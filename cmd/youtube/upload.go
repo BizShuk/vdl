@@ -26,9 +26,9 @@ var UploadCmd = &cobra.Command{
 	Long: `Upload a local video file to YouTube via the YouTube Data API v3 (OAuth 2.0).
 
 Authentication:
-  - Client secret defaults to ~/.config/vdl/youtube_client_secret.json
+  - Client secret defaults to ~/.config/vdl/secrets/youtube_client_secret.json
     (override with --client-secret or VDL_YOUTUBE_CLIENT_SECRET).
-  - Token cache defaults to ~/.config/vdl/youtube_token.json
+  - Token cache defaults to ~/.config/vdl/secrets/youtube_token.json
     (override with --token-file or VDL_YOUTUBE_TOKEN_FILE).
   - Run with --auth-only to complete OAuth 2.0 browser login without uploading.
 
@@ -93,8 +93,8 @@ func init() {
 	f.StringVar(&UploadOpts.License, "license", "youtube", "rights license: youtube (Standard YouTube License) or creativeCommon")
 	f.BoolVar(&UploadOpts.NotifySubscribers, "notify-subscribers", true, "notify channel subscribers upon publish (use --notify-subscribers=false to suppress)")
 	f.StringVar(&UploadOpts.ThumbnailPath, "thumbnail", "", "custom thumbnail image path (.jpg, .jpeg, .png, .gif, .bmp)")
-	f.StringVar(&UploadOpts.ClientSecretPath, "client-secret", "", "OAuth 2.0 client_secret.json path (or VDL_YOUTUBE_CLIENT_SECRET; defaults to ~/.config/vdl/youtube_client_secret.json)")
-	f.StringVar(&UploadOpts.TokenPath, "token-file", "", "OAuth 2.0 token cache path (or VDL_YOUTUBE_TOKEN_FILE; defaults to ~/.config/vdl/youtube_token.json)")
+	f.StringVar(&UploadOpts.ClientSecretPath, "client-secret", "", "OAuth 2.0 client_secret.json path (or VDL_YOUTUBE_CLIENT_SECRET; defaults to ~/.config/vdl/secrets/youtube_client_secret.json)")
+	f.StringVar(&UploadOpts.TokenPath, "token-file", "", "OAuth 2.0 token cache path (or VDL_YOUTUBE_TOKEN_FILE; defaults to ~/.config/vdl/secrets/youtube_token.json)")
 	f.BoolVar(&UploadOpts.AuthOnly, "auth-only", false, "complete/refresh OAuth 2.0 login and exit without requiring <video-file>")
 	f.BoolVar(&UploadOpts.DryRun, "dry-run", false, "validate options and Shorts rules, then print upload payload JSON to stdout without uploading")
 

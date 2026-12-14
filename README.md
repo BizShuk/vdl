@@ -120,8 +120,8 @@ vdl music-recognition --api ~/Downloads                     # also fallback to A
 
 Uploads a local video file or Short via YouTube Data API v3 (`videos.insert` + optional `thumbnails.set`), printing only the resulting YouTube URL to stdout.
 
-- OAuth 2.0 credentials default to `~/.config/vdl/youtube_client_secret.json` (or `VDL_YOUTUBE_CLIENT_SECRET` / `--client-secret`).
-- Cached OAuth token defaults to `~/.config/vdl/youtube_token.json` (or `VDL_YOUTUBE_TOKEN_FILE` / `--token-file`).
+- OAuth 2.0 credentials default to `~/.config/vdl/secrets/youtube_client_secret.json` (or `VDL_YOUTUBE_CLIENT_SECRET` / `--client-secret`).
+- Cached OAuth token defaults to `~/.config/vdl/secrets/youtube_token.json` (or `VDL_YOUTUBE_TOKEN_FILE` / `--token-file`).
 
 | Flag | Default | Meaning |
 | --- | --- | --- |

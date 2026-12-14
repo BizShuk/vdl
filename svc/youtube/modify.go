@@ -57,9 +57,9 @@ type ModifyOptions struct {
 	License *string
 	// ThumbnailPath is the optional path to a replacement custom thumbnail image (.jpg, .jpeg, .png, .gif, or .bmp).
 	ThumbnailPath string
-	// ClientSecretPath overrides the OAuth 2.0 client_secret.json path (falls back to VDL_YOUTUBE_CLIENT_SECRET or ~/.config/vdl/youtube_client_secret.json).
+	// ClientSecretPath overrides the OAuth 2.0 client_secret.json path (falls back to VDL_YOUTUBE_CLIENT_SECRET or ~/.config/vdl/secrets/youtube_client_secret.json).
 	ClientSecretPath string
-	// TokenPath overrides the cached OAuth 2.0 token file path (falls back to VDL_YOUTUBE_TOKEN_FILE or ~/.config/vdl/youtube_token.json).
+	// TokenPath overrides the cached OAuth 2.0 token file path (falls back to VDL_YOUTUBE_TOKEN_FILE or ~/.config/vdl/secrets/youtube_token.json).
 	TokenPath string
 	// DryRun validates options locally and prints the update payload JSON to stdout without authenticating or calling YouTube API.
 	DryRun bool

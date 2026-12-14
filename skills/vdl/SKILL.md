@@ -77,8 +77,8 @@ Reddit, Vimeo 與其他 yt-dlp 支援的網站走自動判斷 (generic), 沒有�
 
 ### 認證與基本用法
 
-- OAuth 2.0 憑證預設讀取 `~/.config/vdl/youtube_client_secret.json` (或 `VDL_YOUTUBE_CLIENT_SECRET` / `--client-secret`).
-- Token 快取於 `~/.config/vdl/youtube_token.json` (或 `VDL_YOUTUBE_TOKEN_FILE` / `--token-file`), 過期自動續期.
+- OAuth 2.0 憑證預設讀取 `~/.config/vdl/secrets/youtube_client_secret.json` (或 `VDL_YOUTUBE_CLIENT_SECRET` / `--client-secret`).
+- Token 快取於 `~/.config/vdl/secrets/youtube_token.json` (或 `VDL_YOUTUBE_TOKEN_FILE` / `--token-file`), 過期自動續期.
 - 第一次使用先執行 `vdl yt upload --auth-only` 完成瀏覽器授權; 上傳前可用 `--dry-run` 驗證參數與輸出 JSON 預覽.
 
 | Flag | 預設 | 意義 |
@@ -217,6 +217,6 @@ vdl mr --api ~/Music/untagged/                         # 批次辨識歌名
 | Instagram / Facebook 要求登入或回空結果 | 加 `-cookies-from <browser>` 或 `-cookies <file>` |
 | 某平台突然全部失敗 | 多半是 `yt-dlp` 過舊: `brew upgrade yt-dlp` |
 | 拿到 mp3 但要影片 | 補 `-t mp4` |
-| `OAuth client secret not found` | 從 Google Cloud Console 下載 Desktop OAuth 憑證放至 `~/.config/vdl/youtube_client_secret.json` 或設 `--client-secret` |
+| `OAuth client secret not found` | 從 Google Cloud Console 下載 Desktop OAuth 憑證放至 `~/.config/vdl/secrets/youtube_client_secret.json` 或設 `--client-secret` |
 | `--publish-at requires --privacy private` | YouTube 排程發佈規定上傳狀態必須為 `private`, 移除 `--privacy public`/`unlisted` |
 | `--short requires vertical or square video` | Shorts 須為直式或方形 (`width <= height`) 且長度 `<= 180s`; 橫式或超長影片請改不加 `--short` 上傳 |

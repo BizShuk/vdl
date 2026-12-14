@@ -57,9 +57,9 @@ Target Video:
     (youtube.com/watch?v=..., youtu.be/..., youtube.com/shorts/...).
 
 Authentication:
-  - Client secret defaults to ~/.config/vdl/youtube_client_secret.json
+  - Client secret defaults to ~/.config/vdl/secrets/youtube_client_secret.json
     (override with --client-secret or VDL_YOUTUBE_CLIENT_SECRET).
-  - Token cache defaults to ~/.config/vdl/youtube_token.json
+  - Token cache defaults to ~/.config/vdl/secrets/youtube_token.json
     (override with --token-file or VDL_YOUTUBE_TOKEN_FILE).
   - Requires full YouTube management scope; if an older upload-only token fails
     with insufficient permissions, run --auth-only to re-authorize.
@@ -200,8 +200,8 @@ func init() {
 	f.BoolVar(&modifyFlags.publicStats, "public-stats", true, "update public visibility of extended statistics (use --public-stats=false to hide)")
 	f.StringVar(&modifyFlags.license, "license", "", "new rights license: youtube (Standard YouTube License) or creativeCommon")
 	f.StringVar(&modifyFlags.thumbnailPath, "thumbnail", "", "replacement custom thumbnail image path (.jpg, .jpeg, .png, .gif, .bmp)")
-	f.StringVar(&modifyFlags.clientSecretPath, "client-secret", "", "OAuth 2.0 client_secret.json path (or VDL_YOUTUBE_CLIENT_SECRET; defaults to ~/.config/vdl/youtube_client_secret.json)")
-	f.StringVar(&modifyFlags.tokenPath, "token-file", "", "OAuth 2.0 token cache path (or VDL_YOUTUBE_TOKEN_FILE; defaults to ~/.config/vdl/youtube_token.json)")
+	f.StringVar(&modifyFlags.clientSecretPath, "client-secret", "", "OAuth 2.0 client_secret.json path (or VDL_YOUTUBE_CLIENT_SECRET; defaults to ~/.config/vdl/secrets/youtube_client_secret.json)")
+	f.StringVar(&modifyFlags.tokenPath, "token-file", "", "OAuth 2.0 token cache path (or VDL_YOUTUBE_TOKEN_FILE; defaults to ~/.config/vdl/secrets/youtube_token.json)")
 	f.BoolVar(&modifyFlags.authOnly, "auth-only", false, "complete/refresh OAuth 2.0 login and exit without requiring <video-id-or-url>")
 	f.BoolVar(&modifyFlags.dryRun, "dry-run", false, "validate options locally and print update payload JSON to stdout without calling YouTube API")
 
