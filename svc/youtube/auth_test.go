@@ -22,7 +22,7 @@ func TestResolveCredentialPathsDefaultToSecretsDir(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if want := filepath.Join(dir, SECRETS_DIR, name); got != want {
+		if want := filepath.Join(dir, "secrets", name); got != want {
 			t.Errorf("default path = %q, want %q", got, want)
 		}
 	}

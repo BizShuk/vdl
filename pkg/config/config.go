@@ -4,22 +4,30 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
+
+	gosdkconfig "github.com/bizshuk/gosdk/v2/config"
 )
 
 const appName = "vdl"
 
+func init() { gosdkconfig.SetAppName(appName) }
+
 // Dir returns the application config directory path without touching the filesystem.
 // It honors XDG_CONFIG_HOME when set, falling back to ~/.config/vdl.
 func Dir() (string, error) {
-	if xdg := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME")); xdg != "" {
-		return filepath.Join(xdg, appName), nil
+	dir := gosdkconfig.GetAppConfigDir()
+	if dir == "" {
+		return "", fmt.Errorf("resolve config directory for %s", appName)
 	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", fmt.Errorf("resolve home directory: %w", err)
+	return dir, nil
+}
+
+// SecretsDir returns the credentials directory under Dir (gosdk config layout).
+func SecretsDir() (string, error) {
+	if _, err := Dir(); err != nil {
+		return "", err
 	}
-	return filepath.Join(home, ".config", appName), nil
+	return gosdkconfig.GetAppSecretsDir(), nil
 }
 
 // EnsureDir returns the application config directory, creating it if absent.

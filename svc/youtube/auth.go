@@ -26,9 +26,6 @@ const (
 	defaultTokenName        = "youtube_token.json"
 	envClientSecretKey      = "VDL_YOUTUBE_CLIENT_SECRET"
 	envTokenFileKey         = "VDL_YOUTUBE_TOKEN_FILE"
-
-	// SECRETS_DIR holds credentials under the config dir (gosdk config layout).
-	SECRETS_DIR = "secrets"
 )
 
 // ResolveClientSecretPath resolves the OAuth 2.0 client secret JSON path from
@@ -40,11 +37,11 @@ func ResolveClientSecretPath(override string) (string, error) {
 	if p := expandHome(config.GetSetting(envClientSecretKey)); p != "" {
 		return p, nil
 	}
-	dir, err := config.Dir()
+	dir, err := config.SecretsDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, SECRETS_DIR, defaultClientSecretName), nil
+	return filepath.Join(dir, defaultClientSecretName), nil
 }
 
 // ResolveTokenPath resolves the OAuth 2.0 token cache path from explicit flag
@@ -56,11 +53,11 @@ func ResolveTokenPath(override string) (string, error) {
 	if p := expandHome(config.GetSetting(envTokenFileKey)); p != "" {
 		return p, nil
 	}
-	dir, err := config.Dir()
+	dir, err := config.SecretsDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, SECRETS_DIR, defaultTokenName), nil
+	return filepath.Join(dir, defaultTokenName), nil
 }
 
 // Authenticate builds an OAuth 2.0 HTTP client for YouTube video uploads and
