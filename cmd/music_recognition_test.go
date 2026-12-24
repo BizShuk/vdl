@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/bizshuk/vdl/cmd"
-	"github.com/bizshuk/vdl/pkg/recognize"
+	"github.com/bizshuk/vdl/svc/recognize"
 )
 
 func TestMusicRecognitionFlags(t *testing.T) {

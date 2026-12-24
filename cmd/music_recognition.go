@@ -7,8 +7,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/bizshuk/vdl/pkg/config"
-	"github.com/bizshuk/vdl/pkg/recognize"
+	"github.com/bizshuk/vdl/config"
+	"github.com/bizshuk/vdl/svc/recognize"
 	"github.com/spf13/cobra"
 )
 

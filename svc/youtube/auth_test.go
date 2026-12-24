@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/bizshuk/vdl/pkg/config"
+	"github.com/bizshuk/vdl/config"
 )
 
 func TestResolveCredentialPathsDefaultToSecretsDir(t *testing.T) {

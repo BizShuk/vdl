@@ -15,7 +15,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/bizshuk/vdl/pkg/config"
+	"github.com/bizshuk/vdl/config"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	ytapi "google.golang.org/api/youtube/v3"

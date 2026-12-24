@@ -8,9 +8,9 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/bizshuk/vdl/pkg/config"
-	"github.com/bizshuk/vdl/pkg/download"
+	"github.com/bizshuk/vdl/config"
 	"github.com/bizshuk/vdl/svc"
+	"github.com/bizshuk/vdl/svc/download"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )

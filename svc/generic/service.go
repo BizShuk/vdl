@@ -4,8 +4,8 @@ import (
 	"context"
 	"io"
 
-	"github.com/bizshuk/vdl/pkg/download"
 	"github.com/bizshuk/vdl/svc"
+	"github.com/bizshuk/vdl/svc/download"
 )
 
 func init() {

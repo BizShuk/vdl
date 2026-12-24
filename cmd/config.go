@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/bizshuk/vdl/pkg/config"
+	"github.com/bizshuk/vdl/config"
 	"github.com/spf13/cobra"
 )
 

@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "go run .",
     "test": "go test ./... -count=1",
-    "build": "go build -o bin/vdl .",
+    "build": "go build -o /dev/null ./...",
     "install": "pnpm run build && go install .",
     "lint": "gofmt -l . && go vet ./...",
     "ci": "pnpm run lint && pnpm run test && pnpm run build",
-    "clean": "rm -rf bin tmp node_modules",
+    "clean": "rm -rf tmp node_modules",
     "run:setup": "./scripts/run.sh",
     "run:install": "./scripts/setup.sh"
   }
