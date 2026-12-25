@@ -1,8 +1,11 @@
-# README.todo
+# TODO
 
-## Pending
+### Misc / Bugs
 
-- [ ] Smoke test: download Instagram Reel with `vdl -type mp4 <reel_url>` (2026-12-09: `C8n3k0sR0dE` reached yt-dlp at mp4 best, Instagram API returned empty without cookies)
+- [ ] [P1] [test] Smoke test: download Instagram Reel with `vdl -type mp4 <reel_url>` (2026-12-09: `C8n3k0sR0dE` reached yt-dlp at mp4 best, Instagram API returned empty without cookies)
+
+## Archive
+
 - [x] Add `go install` to tools/ README.md project list
 - [x] Add as git submodule to tools/ repo
 - [x] Consider adding `-cookies` flag for cookie file path (alternative to browser)
